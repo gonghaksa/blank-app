@@ -1,53 +1,48 @@
+import random
 import streamlit as st
 
-st.set_page_config(page_title="Streamlit Elements Demo", page_icon="✨", layout="wide")
+st.set_page_config(page_title="English Word Quiz", page_icon="🧠", layout="centered")
 
-st.title("🎈 Streamlit 요소 데모")
-st.caption("이 페이지는 텍스트, 입력, 선택, 레이아웃, 상태 메시지를 한 번에 보여줍니다.")
+st.title("🧠 영어 단어 맞추기")
+st.caption("영어 단어가 보이면 한글 뜻을 맞혀 보세요.")
 
-with st.sidebar:
-    st.header("사이드바")
-    st.checkbox("사이드바 체크박스", value=True)
-    st.selectbox("테마 선택", ["Light", "Dark", "System"])
+WORDS = [
+    ("apple", "사과"),
+    ("banana", "바나나"),
+    ("computer", "컴퓨터"),
+    ("river", "강"),
+    ("sun", "태양"),
+    ("house", "집"),
+    ("book", "책"),
+    ("music", "음악"),
+    ("school", "학교"),
+    ("friend", "친구"),
+]
 
-st.success("앱이 정상적으로 실행되고 있습니다.")
+if "quiz_word" not in st.session_state:
+    st.session_state.quiz_word = random.choice(WORDS)
+    st.session_state.show_result = False
 
-left_col, right_col = st.columns(2)
+word, answer = st.session_state.quiz_word
 
-with left_col:
-    st.subheader("텍스트와 마크다운")
-    st.markdown("- 볼드 텍스트를 사용할 수 있습니다.")
-    st.markdown("- 링크도 넣을 수 있습니다: [Streamlit Docs](https://docs.streamlit.io/)")
-    st.code("print('Hello, Streamlit!')", language="python")
+st.markdown("<h2 style='text-align: center; font-size: 2.2rem;'>" + word.upper() + "</h2>", unsafe_allow_html=True)
 
-with right_col:
-    st.subheader("상태 메시지")
-    st.info("정보 메시지입니다.")
-    st.warning("주의가 필요한 내용입니다.")
-    st.error("오류 메시지 예시입니다.")
+user_answer = st.text_input("한글 뜻을 입력하세요", key="user_answer")
 
-st.divider()
+col1, col2 = st.columns([1, 1])
+with col1:
+    if st.button("정답 확인"):
+        if user_answer.strip() == answer:
+            st.success("정답입니다! 🎉")
+        else:
+            st.error(f"아쉽습니다. 정답은 '{answer}'입니다.")
+        st.session_state.show_result = True
 
-with st.expander("입력 요소 보기"):
-    name = st.text_input("이름", placeholder="홍길동")
-    age = st.slider("나이", 0, 100, 30)
-    preference = st.radio("선호 방식", ["빠르게", "안전하게", "유연하게"], horizontal=True)
-    interests = st.multiselect("관심사", ["AI", "데이터", "웹앱", "자동화"])
+with col2:
+    if st.button("다음 문제"):
+        st.session_state.quiz_word = random.choice(WORDS)
+        st.session_state.show_result = False
+        st.session_state.user_answer = ""
 
-    if st.button("인사 보내기"):
-        st.balloons()
-        st.write(f"{name or '익명'}님, {age}세로 선택해 주셔서 감사합니다.")
-        st.write(f"선호 방식: {preference}")
-        st.write(f"관심사: {', '.join(interests) if interests else '없음'}")
-
-st.divider()
-
-st.subheader("데이터 표시")
-metric_col1, metric_col2, metric_col3 = st.columns(3)
-metric_col1.metric("방문자", "1,230", "+5%")
-metric_col2.metric("활성 사용자", "312", "+12%")
-metric_col3.metric("응답 속도", "220ms", "-8%")
-
-st.progress(0.72)
-
-st.json({"framework": "Streamlit", "version": "1.58+", "features": ["widgets", "charts", "forms"]})
+if st.session_state.show_result:
+    st.info("다음 문제를 눌러 계속해 보세요.")
